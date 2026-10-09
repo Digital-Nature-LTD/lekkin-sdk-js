@@ -1,3 +1,226 @@
 # LEKKIN SDK for JavaScript and TypeScript
 
-A typed client for the LEKKIN public API (`/v1`). Work in progress.
+A typed client for the LEKKIN public API (`/v1`): read a club's teams, squads,
+fixtures, results and pitches, and add players, record availability, submit
+results and book pitches, from your own website or systems.
+
+The types are **generated from the API's OpenAPI spec**, so every method, its
+parameters and its response match the API exactly. No runtime dependencies; it
+uses the platform `fetch` (Node 20+, Deno, Bun, edge runtimes).
+
+> **Server-side only.** An API key acts for the club. Never ship one to a
+> browser or a mobile app.
+
+## Install
+
+The package is not on npm yet (see [Publishing](#publishing)). Install it from
+GitHub at a tag; you need read access to this repository while it is private:
+
+```bash
+npm install github:Digital-Nature-LTD/lekkin-sdk-js#v1.0.0
+```
+
+npm builds it on install. It imports as `@lekkin/sdk`.
+
+## Authentication
+
+Every request carries one of the club's API keys as a bearer token. A club
+admin creates an integration in LEKKIN's Developers app, gives it the
+permissions it needs, and issues a key. A key can only do what its integration
+was given, at its own club.
+
+```ts
+import { Lekkin } from '@lekkin/sdk'
+
+const lekkin = new Lekkin({ apiKey: process.env.LEKKIN_API_KEY! })
+```
+
+## Sandbox and live
+
+The key decides which API you talk to:
+
+| Key | API | Base URL |
+|---|---|---|
+| `lk_live_…` | live | `https://api.lekkin.app` |
+| `lk_test_…` | sandbox | `https://api.sandbox.lekkin.app` |
+
+A key only works in its own environment, so the client picks the base URL from
+the key's prefix. Two options override it:
+
+```ts
+// Say which environment you mean; naming the one the key does not belong to throws.
+new Lekkin({ apiKey, environment: 'sandbox' })
+
+// Any other URL: a local API, a proxy, a test stub.
+new Lekkin({ apiKey, baseUrl: 'https://api.lekkin.local' })
+```
+
+`fetch` can be passed too, e.g. to add a timeout or logging.
+
+## Calling the API
+
+Every `/v1` operation is a method named by its `operationId`. Path and query
+parameters sit side by side in one object; a request body goes under `body`.
+Each method resolves to the response body, typed.
+
+### Clubs
+
+```ts
+const club = await lekkin.getClub({ clubId })
+console.log(club.name, club.colours.primary)
+```
+
+### Teams and squads
+
+```ts
+const { items: teams } = await lekkin.listTeams({ clubId })
+const { items: squad } = await lekkin.listSquad({ clubId, teamId: teams[0].id })
+// A player is a name and a squad number.
+```
+
+### Fixtures and results
+
+```ts
+const { items: fixtures } = await lekkin.listFixtures({
+  clubId,
+  teamId,
+  status: 'scheduled',
+  from: '2026-10-01T00:00:00Z',
+})
+const fixture = await lekkin.getFixture({ clubId, fixtureId })
+
+await lekkin.putResult({
+  clubId,
+  fixtureId,
+  body: { homeScore: 3, awayScore: 1 },
+})
+```
+
+### Availability
+
+```ts
+await lekkin.setAvailability({
+  clubId,
+  fixtureId,
+  personId,
+  body: { status: 'unavailable', note: 'On holiday' },
+})
+```
+
+### Players
+
+```ts
+await lekkin.addPlayer({
+  clubId,
+  body: {
+    teamId,
+    player: { displayName: 'Sam Patel', squadNumber: 9 },
+    guardian: { displayName: 'Priya Patel', email: 'priya@example.com' },
+  },
+})
+```
+
+### Pitches and bookings
+
+```ts
+const { items: pitches } = await lekkin.listPitches({ clubId })
+const { days } = await lekkin.pitchFreeBusy({ clubId, pitchId, from: '2026-10-12', to: '2026-10-18' })
+const { items: bookings } = await lekkin.listPitchBookings({ clubId, pitchId, from: '2026-10-12' })
+
+const booking = await lekkin.bookPitch({
+  clubId,
+  pitchId,
+  body: { onDate: '2026-10-12', startsAt: '18:30', endsAt: '19:30' },
+})
+```
+
+Every method carries the spec's summary as its documentation, so your editor
+shows what each one does. `lekkin.call('getClub', { clubId })` is the same call
+by name.
+
+### Types
+
+The spec's shapes are exported for your own code:
+
+```ts
+import type { OperationResult, OperationArgs } from '@lekkin/sdk'
+
+type Fixture = OperationResult<'getFixture'>
+type NewBooking = OperationArgs<'bookPitch'>['body']
+```
+
+`paths`, `operations` and `components` (openapi-typescript's output) are
+exported too.
+
+## Errors
+
+Any status outside 2xx throws a `LekkinError` carrying the HTTP `status`, the
+API's own `message`, the HTTP reason in `error`, and a `code` where the API
+needs to tell reasons apart (e.g. `not_enabled` when the club has not turned
+API access on). The parsed body is on `body`.
+
+```ts
+import { LekkinError } from '@lekkin/sdk'
+
+try {
+  await lekkin.bookPitch({ clubId, pitchId, body })
+} catch (e) {
+  if (e instanceof LekkinError && e.status === 409) {
+    // the slot is taken
+  }
+  throw e
+}
+```
+
+What the statuses mean: `401` no key, an unknown or revoked key, or a key from
+the other environment; `403` the key may not do this here, or API access is not
+enabled; `400` a request the API refused (e.g. booking outside a pitch's open
+hours); `402` the club lacks the add-on the operation needs (pitch booking);
+`409` a conflict (the slot is taken). A network failure throws whatever `fetch`
+throws.
+
+## The `/v1` compatibility promise
+
+`/v1` is a separate, curated set of routes kept stable for outside systems,
+which cannot be redeployed when LEKKIN changes its mind. Within `/v1`:
+
+- a published response shape only **grows**: new fields and new operations may
+  appear, so ignore fields you do not know;
+- nothing is removed or retyped; a change like that is a new API version
+  (`/v2`), and `/v1` keeps working.
+
+## Versions
+
+This package's **major version is the API version**: `1.x` talks to `/v1`. A
+`/v2` would be `2.0.0` of this package.
+
+Within `1.x`, a **minor** release follows the `/v1` spec growing (a new
+operation or field), and a **patch** release fixes the client itself. As the
+spec only grows, upgrading within `1.x` never breaks your code.
+
+## Development
+
+```bash
+npm install
+npm run typecheck     # includes test/types.test-d.ts, which pins the typing
+npm test              # against a local stub server, never a real API
+npm run build
+```
+
+The spec is committed in `spec/openapi.json`; everything in `src/generated/` is
+derived from it. To pick up a new version of the API:
+
+```bash
+npm run update-spec   # fetches https://api.lekkin.app/v1/openapi.json and regenerates
+# or from another API:
+LEKKIN_SPEC_URL=https://api.lekkin.local/v1/openapi.json npm run update-spec
+```
+
+Then read the diff and release per [Versions](#versions). CI fails if
+`src/generated/` does not match the committed spec, so never edit it by hand.
+
+## Publishing
+
+Not yet. The package is marked `private` and there is no release job: it will be
+published to npm as `@lekkin/sdk` when this repository goes public. Until then,
+install from a git tag as above.
