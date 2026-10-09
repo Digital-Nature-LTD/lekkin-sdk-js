@@ -1,0 +1,19 @@
+#!/bin/sh
+# Fetch the /v1 OpenAPI spec and regenerate everything derived from it.
+#
+#   npm run update-spec                                   # production
+#   LEKKIN_SPEC_URL=https://api.lekkin.local/v1/openapi.json npm run update-spec
+#
+# Then read the diff. Under the /v1 promise a published shape only GROWS: a new
+# operation or field is a minor release; anything removed or retyped means the
+# API has a new version, and so does this package (see README, "Versions").
+set -eu
+cd "$(dirname "$0")/.."
+url="${LEKKIN_SPEC_URL:-https://api.lekkin.app/v1/openapi.json}"
+tmp="$(mktemp)"
+trap 'rm -f "$tmp"' EXIT
+curl -fsSL "$url" -o "$tmp"
+node -e 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))' "$tmp"
+node -e 'const fs=require("fs");fs.writeFileSync("spec/openapi.json", JSON.stringify(JSON.parse(fs.readFileSync(process.argv[1],"utf8")), null, 2) + "\n")' "$tmp"
+npm run --silent generate
+echo "spec/openapi.json updated from $url and the client regenerated."
