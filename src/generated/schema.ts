@@ -683,7 +683,12 @@ export interface operations {
                     /** Format: date */
                     startsOn?: string;
                     player: {
-                        displayName: string;
+                        /** @description First name. With familyName, preferred over displayName alone */
+                        givenName?: string;
+                        /** @description Last name */
+                        familyName?: string;
+                        /** @description With givenName and familyName: the name they are known by. Alone: their full name, split on its first space */
+                        displayName?: string;
                         /**
                          * Format: email
                          * @description If given, they are invited to LEKKIN by email
@@ -698,7 +703,12 @@ export interface operations {
                         squadNumber?: number;
                     };
                     guardian?: {
-                        displayName: string;
+                        /** @description First name. With familyName, preferred over displayName alone */
+                        givenName?: string;
+                        /** @description Last name */
+                        familyName?: string;
+                        /** @description With givenName and familyName: the name they are known by. Alone: their full name, split on its first space */
+                        displayName?: string;
                         /**
                          * Format: email
                          * @description If given, they are invited to LEKKIN by email
