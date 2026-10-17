@@ -161,7 +161,7 @@ export interface paths {
         put?: never;
         /**
          * Add a player to a team, and optionally their guardian
-         * @description Exactly what inviting a player does in the club app. Somebody new is added at once; anybody given an email address is invited by email; and somebody who already has a LEKKIN account joins only when they accept, so a key can never attach an existing person to the club on its own.
+         * @description Exactly what inviting a player does in the club app. Somebody new is added at once; anybody given an email address is invited by email; and somebody who already has a LEKKIN account joins only when they accept, so a key can never attach an existing person to the club on its own. Refused (409, `code` `number-taken`, with the team's `takenNumbers`) when another current member of the team already wears the squad number given; nothing is added.
          */
         post: operations["addPlayer"];
         delete?: never;
@@ -699,7 +699,7 @@ export interface operations {
                          * @description Set only if this creates them: an existing LEKKIN account keeps its own
                          */
                         dateOfBirth?: string;
-                        /** @description Left off if another current member of the team wears it */
+                        /** @description Refused (409 `number-taken`) if another current member of the team wears it */
                         squadNumber?: number;
                     };
                     guardian?: {
