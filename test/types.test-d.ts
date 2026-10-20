@@ -20,3 +20,11 @@ export async function resultsAreTyped() {
   void club.secretary
   return name
 }
+
+export async function freeBusyListsSlots() {
+  const { days } = await lekkin.pitchFreeBusy({ clubId: 'c', pitchId: 'p', from: '2026-10-12', to: '2026-10-18' })
+  // A pitch is booked by the slot (lekkin#782): each one says whether it is free.
+  const free: boolean = days[0]!.slots[0]!.free
+  const startsAt: string = days[0]!.slots[0]!.startsAt
+  return { free, startsAt }
+}
