@@ -131,12 +131,17 @@ const { items: pitches } = await lekkin.listPitches({ clubId })
 const { days } = await lekkin.pitchFreeBusy({ clubId, pitchId, from: '2026-10-12', to: '2026-10-18' })
 const { items: bookings } = await lekkin.listPitchBookings({ clubId, pitchId, from: '2026-10-12' })
 
+// A pitch is booked by the SLOT: each day lists the pitch's booking slots,
+// free or taken. Book one free slot, its start and end exactly.
+const slot = days[0].slots.find((s) => s.free)
 const booking = await lekkin.bookPitch({
   clubId,
   pitchId,
-  body: { onDate: '2026-10-12', startsAt: '18:30', endsAt: '19:30' },
+  body: { onDate: days[0].date, startsAt: slot.startsAt, endsAt: slot.endsAt },
 })
 ```
+
+A time that isn't one of the pitch's slots is refused with a `400`, and a taken slot with a `409`. Slots are set by the club (each set of hours has its own length and a gap between slots), so read them rather than assuming hours.
 
 Every method carries the spec's summary as its documentation, so your editor
 shows what each one does. `lekkin.call('getClub', { clubId })` is the same call

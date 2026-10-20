@@ -124,7 +124,7 @@ export interface paths {
         put?: never;
         /**
          * Book a free slot on one of the club's pitches
-         * @description Confirmed at once and priced at the club's rates. Refused (409) if the slot is taken, and (400) outside the pitch's open hours: unlike somebody at the club, an integration cannot book outside them. Needs the club's pitch booking add-on (402 otherwise).
+         * @description Confirmed at once and priced at the club's rates. The time must be exactly one of the pitch's booking slots, start and end, as `pitchFreeBusy` lists them in `slots`: refused (400) otherwise, as unlike somebody at the club an integration cannot book off them, and (409) if the slot is taken. Needs the club's pitch booking add-on (402 otherwise).
          */
         post: operations["bookPitch"];
         delete?: never;
@@ -140,7 +140,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** A pitch's open hours, what is taken and what is free, per date. Never who booked */
+        /** A pitch's open hours, its booking slots, what is taken and what is free, per date. Never who booked */
         get: operations["pitchFreeBusy"];
         put?: never;
         post?: never;
@@ -657,6 +657,11 @@ export interface operations {
                             free: {
                                 startsAt: string;
                                 endsAt: string;
+                            }[];
+                            slots: {
+                                startsAt: string;
+                                endsAt: string;
+                                free: boolean;
                             }[];
                         }[];
                     };
