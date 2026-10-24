@@ -663,6 +663,12 @@ export interface operations {
                                 endsAt: string;
                                 free: boolean;
                             }[];
+                            flexible: {
+                                lengths: {
+                                    lengthMinutes: number;
+                                    startsAt: string[];
+                                }[];
+                            } | null;
                         }[];
                     };
                 };
