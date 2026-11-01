@@ -86,6 +86,20 @@ describe('requests', () => {
     assert.equal(booking.id, 'b1')
   })
 
+  it('asks for a weekly booking: the request body, and the hirer\'s link back', async () => {
+    stub.reply({ status: 201, body: { weeks: 7, totalPence: 31500, linkUrl: 'https://facility.lekkin.app/weekly/tok' } })
+    const asked = await client().requestWeeklyPitch({
+      clubId: CLUB,
+      pitchId: PITCH,
+      body: { fromDate: '2026-11-07', toDate: '2026-12-19', startsAt: '10:00', endsAt: '11:00', name: 'Walking Football Group', email: 'organiser@example.com' },
+    })
+    const req = stub.requests.at(-1)!
+    assert.equal(req.method, 'POST')
+    assert.equal(req.url, `/v1/clubs/${CLUB}/pitches/${PITCH}/weekly-requests`)
+    assert.equal(asked.weeks, 7)
+    assert.equal(asked.linkUrl, 'https://facility.lekkin.app/weekly/tok')
+  })
+
   it('escapes path parameters', async () => {
     stub.reply({ status: 200, body: {} })
     await client().getClub({ clubId: 'a/b c' })

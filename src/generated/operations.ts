@@ -15,6 +15,7 @@ export const OPERATIONS = {
   listTeams: { method: 'GET', path: '/v1/clubs/{clubId}/teams' },
   pitchFreeBusy: { method: 'GET', path: '/v1/clubs/{clubId}/pitches/{pitchId}/free-busy' },
   putResult: { method: 'PUT', path: '/v1/clubs/{clubId}/fixtures/{fixtureId}/result' },
+  requestWeeklyPitch: { method: 'POST', path: '/v1/clubs/{clubId}/pitches/{pitchId}/weekly-requests' },
   setAvailability: { method: 'PUT', path: '/v1/clubs/{clubId}/fixtures/{fixtureId}/availability/{personId}' },
 } as const
 
@@ -106,6 +107,15 @@ export interface OperationMethods {
    * `PUT /v1/clubs/{clubId}/fixtures/{fixtureId}/result`
    */
   putResult(args: OperationArgs<'putResult'>): Promise<OperationResult<'putResult'>>
+
+  /**
+   * Ask for the same slot every week, for the club to approve
+   *
+   * A hirer asking for one slot every week from `fromDate` (whose weekday it is) to `toDate`, as the club's own booking widget asks: a REQUEST the club approves or declines in Facilities, never a booking yet. Every week must be one of the pitch's slots as a hirer may book them (400 otherwise, naming the week), and free (409, naming the first taken). Each week is priced when asked, and on its day charged to a card the hirer saves from `linkUrl`, or paid by a link emailed to them. Needs the club's pitch booking add-on (402 otherwise).
+   *
+   * `POST /v1/clubs/{clubId}/pitches/{pitchId}/weekly-requests`
+   */
+  requestWeeklyPitch(args: OperationArgs<'requestWeeklyPitch'>): Promise<OperationResult<'requestWeeklyPitch'>>
 
   /**
    * Say whether a player in the club's squad can play in a fixture

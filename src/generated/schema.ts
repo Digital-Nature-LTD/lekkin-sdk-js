@@ -150,6 +150,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/clubs/{clubId}/pitches/{pitchId}/weekly-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask for the same slot every week, for the club to approve
+         * @description A hirer asking for one slot every week from `fromDate` (whose weekday it is) to `toDate`, as the club's own booking widget asks: a REQUEST the club approves or declines in Facilities, never a booking yet. Every week must be one of the pitch's slots as a hirer may book them (400 otherwise, naming the week), and free (409, naming the first taken). Each week is priced when asked, and on its day charged to a card the hirer saves from `linkUrl`, or paid by a link emailed to them. Needs the club's pitch booking add-on (402 otherwise).
+         */
+        post: operations["requestWeeklyPitch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/clubs/{clubId}/players": {
         parameters: {
             query?: never;
@@ -670,6 +690,59 @@ export interface operations {
                                 }[];
                             } | null;
                         }[];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    requestWeeklyPitch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clubId: string;
+                pitchId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: date */
+                    fromDate: string;
+                    /** Format: date */
+                    toDate: string;
+                    /** @description 24-hour, e.g. 18:30 */
+                    startsAt: string;
+                    /** @description 24-hour, e.g. 18:30 */
+                    endsAt: string;
+                    /** @description The hirer, as the club will see them */
+                    name: string;
+                    /**
+                     * Format: email
+                     * @description Where the club's answer and the hirer's link are sent
+                     */
+                    email: string;
+                    message?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description How many weeks were asked for */
+                        weeks: number;
+                        /** @description Every week at the club's rates; null when nothing is priced */
+                        totalPence: number | null;
+                        /** @description The hirer's own page for this weekly booking: save a card, withdraw the request, cancel weeks. Give it to the hirer; it's also in the club's answer by email. */
+                        linkUrl: string | null;
                     };
                 };
             };
