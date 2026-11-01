@@ -5,17 +5,17 @@ import type { OperationArgs, OperationResult } from '../types.js'
 
 export const OPERATIONS = {
   addPlayer: { method: 'POST', path: '/v1/clubs/{clubId}/players' },
-  bookPitch: { method: 'POST', path: '/v1/clubs/{clubId}/pitches/{pitchId}/bookings' },
+  bookFacility: { method: 'POST', path: '/v1/clubs/{clubId}/facilities/{facilityId}/bookings' },
+  facilityFreeBusy: { method: 'GET', path: '/v1/clubs/{clubId}/facilities/{facilityId}/free-busy' },
   getClub: { method: 'GET', path: '/v1/clubs/{clubId}' },
   getFixture: { method: 'GET', path: '/v1/clubs/{clubId}/fixtures/{fixtureId}' },
+  listFacilities: { method: 'GET', path: '/v1/clubs/{clubId}/facilities' },
+  listFacilityBookings: { method: 'GET', path: '/v1/clubs/{clubId}/facilities/{facilityId}/bookings' },
   listFixtures: { method: 'GET', path: '/v1/clubs/{clubId}/fixtures' },
-  listPitchBookings: { method: 'GET', path: '/v1/clubs/{clubId}/pitches/{pitchId}/bookings' },
-  listPitches: { method: 'GET', path: '/v1/clubs/{clubId}/pitches' },
   listSquad: { method: 'GET', path: '/v1/clubs/{clubId}/teams/{teamId}/squad' },
   listTeams: { method: 'GET', path: '/v1/clubs/{clubId}/teams' },
-  pitchFreeBusy: { method: 'GET', path: '/v1/clubs/{clubId}/pitches/{pitchId}/free-busy' },
   putResult: { method: 'PUT', path: '/v1/clubs/{clubId}/fixtures/{fixtureId}/result' },
-  requestWeeklyPitch: { method: 'POST', path: '/v1/clubs/{clubId}/pitches/{pitchId}/weekly-requests' },
+  requestWeeklyFacility: { method: 'POST', path: '/v1/clubs/{clubId}/facilities/{facilityId}/weekly-requests' },
   setAvailability: { method: 'PUT', path: '/v1/clubs/{clubId}/fixtures/{fixtureId}/availability/{personId}' },
 } as const
 
@@ -35,11 +35,18 @@ export interface OperationMethods {
   /**
    * Book a free slot on one of the club's pitches
    *
-   * Confirmed at once and priced at the club's rates. The time must be exactly one of the pitch's booking slots, start and end, as `pitchFreeBusy` lists them in `slots` (or, for a FLEXIBLE pitch, a length and start it lists in `flexible.lengths`): refused (400) otherwise, as unlike somebody at the club an integration cannot book off them, and (409) if the slot is taken. Needs the club's pitch booking add-on (402 otherwise).
+   * Confirmed at once and priced at the club's rates. The time must be exactly one of the pitch's booking slots, start and end, as `facilityFreeBusy` lists them in `slots` (or, for a FLEXIBLE pitch, a length and start it lists in `flexible.lengths`): refused (400) otherwise, as unlike somebody at the club an integration cannot book off them, and (409) if the slot is taken. Needs the club's pitch booking add-on (402 otherwise).
    *
-   * `POST /v1/clubs/{clubId}/pitches/{pitchId}/bookings`
+   * `POST /v1/clubs/{clubId}/facilities/{facilityId}/bookings`
    */
-  bookPitch(args: OperationArgs<'bookPitch'>): Promise<OperationResult<'bookPitch'>>
+  bookFacility(args: OperationArgs<'bookFacility'>): Promise<OperationResult<'bookFacility'>>
+
+  /**
+   * A pitch's open hours, its booking slots, what is taken and what is free, per date. Never who booked
+   *
+   * `GET /v1/clubs/{clubId}/facilities/{facilityId}/free-busy`
+   */
+  facilityFreeBusy(args: OperationArgs<'facilityFreeBusy'>): Promise<OperationResult<'facilityFreeBusy'>>
 
   /**
    * The club
@@ -58,27 +65,27 @@ export interface OperationMethods {
   getFixture(args: OperationArgs<'getFixture'>): Promise<OperationResult<'getFixture'>>
 
   /**
-   * Every fixture the club's teams play, oldest first
+   * The club's pitches
    *
-   * `GET /v1/clubs/{clubId}/fixtures`
+   * `GET /v1/clubs/{clubId}/facilities`
    */
-  listFixtures(args: OperationArgs<'listFixtures'>): Promise<OperationResult<'listFixtures'>>
+  listFacilities(args: OperationArgs<'listFacilities'>): Promise<OperationResult<'listFacilities'>>
 
   /**
    * A pitch's bookings in a date range: when, their status, and the home match each is for. Never who booked
    *
    * The same list the club's facilities app reads, minimised: no titles, names or prices. What a `booking.changed` webhook points at.
    *
-   * `GET /v1/clubs/{clubId}/pitches/{pitchId}/bookings`
+   * `GET /v1/clubs/{clubId}/facilities/{facilityId}/bookings`
    */
-  listPitchBookings(args: OperationArgs<'listPitchBookings'>): Promise<OperationResult<'listPitchBookings'>>
+  listFacilityBookings(args: OperationArgs<'listFacilityBookings'>): Promise<OperationResult<'listFacilityBookings'>>
 
   /**
-   * The club's pitches
+   * Every fixture the club's teams play, oldest first
    *
-   * `GET /v1/clubs/{clubId}/pitches`
+   * `GET /v1/clubs/{clubId}/fixtures`
    */
-  listPitches(args: OperationArgs<'listPitches'>): Promise<OperationResult<'listPitches'>>
+  listFixtures(args: OperationArgs<'listFixtures'>): Promise<OperationResult<'listFixtures'>>
 
   /**
    * A team's current squad: names and squad numbers only
@@ -95,13 +102,6 @@ export interface OperationMethods {
   listTeams(args: OperationArgs<'listTeams'>): Promise<OperationResult<'listTeams'>>
 
   /**
-   * A pitch's open hours, its booking slots, what is taken and what is free, per date. Never who booked
-   *
-   * `GET /v1/clubs/{clubId}/pitches/{pitchId}/free-busy`
-   */
-  pitchFreeBusy(args: OperationArgs<'pitchFreeBusy'>): Promise<OperationResult<'pitchFreeBusy'>>
-
-  /**
    * Record the result of a fixture the club played, as the club's own entry
    *
    * `PUT /v1/clubs/{clubId}/fixtures/{fixtureId}/result`
@@ -113,9 +113,9 @@ export interface OperationMethods {
    *
    * A hirer asking for one slot every week from `fromDate` (whose weekday it is) to `toDate`, as the club's own booking widget asks: a REQUEST the club approves or declines in Facilities, never a booking yet. Every week must be one of the pitch's slots as a hirer may book them (400 otherwise, naming the week), and free (409, naming the first taken). Each week is priced when asked, and on its day charged to a card the hirer saves from `linkUrl` (or taken by Direct Debit, where the club offers it), or paid by a link emailed to them. Where the club needs a way to pay first, `paymentRequired` is true and the request waits for one. Needs the club's pitch booking add-on (402 otherwise).
    *
-   * `POST /v1/clubs/{clubId}/pitches/{pitchId}/weekly-requests`
+   * `POST /v1/clubs/{clubId}/facilities/{facilityId}/weekly-requests`
    */
-  requestWeeklyPitch(args: OperationArgs<'requestWeeklyPitch'>): Promise<OperationResult<'requestWeeklyPitch'>>
+  requestWeeklyFacility(args: OperationArgs<'requestWeeklyFacility'>): Promise<OperationResult<'requestWeeklyFacility'>>
 
   /**
    * Say whether a player in the club's squad can play in a fixture

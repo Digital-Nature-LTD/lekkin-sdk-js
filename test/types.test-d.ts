@@ -6,10 +6,10 @@ declare const lekkin: Lekkin
 
 // @ts-expect-error clubId is required
 void lekkin.getClub({})
-// @ts-expect-error bookPitch needs a body
-void lekkin.bookPitch({ clubId: 'c', pitchId: 'p' })
+// @ts-expect-error bookFacility needs a body
+void lekkin.bookFacility({ clubId: 'c', facilityId: 'p' })
 // @ts-expect-error the body is checked against the spec
-void lekkin.bookPitch({ clubId: 'c', pitchId: 'p', body: { onDate: '2026-10-12' } })
+void lekkin.bookFacility({ clubId: 'c', facilityId: 'p', body: { onDate: '2026-10-12' } })
 // @ts-expect-error not an operation
 void lekkin.deleteClub({ clubId: 'c' })
 
@@ -22,7 +22,7 @@ export async function resultsAreTyped() {
 }
 
 export async function freeBusyListsSlots() {
-  const { days } = await lekkin.pitchFreeBusy({ clubId: 'c', pitchId: 'p', from: '2026-10-12', to: '2026-10-18' })
+  const { days } = await lekkin.facilityFreeBusy({ clubId: 'c', facilityId: 'p', from: '2026-10-12', to: '2026-10-18' })
   // A pitch is booked by the slot (lekkin#782): each one says whether it is free.
   const free: boolean = days[0]!.slots[0]!.free
   const startsAt: string = days[0]!.slots[0]!.startsAt
