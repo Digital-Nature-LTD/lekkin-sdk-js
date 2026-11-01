@@ -87,7 +87,7 @@ describe('requests', () => {
   })
 
   it('asks for a weekly booking: the request body, and the hirer\'s link back', async () => {
-    stub.reply({ status: 201, body: { weeks: 7, totalPence: 31500, linkUrl: 'https://facility.lekkin.app/weekly/tok' } })
+    stub.reply({ status: 201, body: { weeks: 7, totalPence: 31500, linkUrl: 'https://facility.lekkin.app/weekly/tok', paymentRequired: true } })
     const asked = await client().requestWeeklyPitch({
       clubId: CLUB,
       pitchId: PITCH,
@@ -98,6 +98,7 @@ describe('requests', () => {
     assert.equal(req.url, `/v1/clubs/${CLUB}/pitches/${PITCH}/weekly-requests`)
     assert.equal(asked.weeks, 7)
     assert.equal(asked.linkUrl, 'https://facility.lekkin.app/weekly/tok')
+    assert.equal(asked.paymentRequired, true)
   })
 
   it('escapes path parameters', async () => {
