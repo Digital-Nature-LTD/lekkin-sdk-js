@@ -172,7 +172,12 @@ const asked = await lekkin.requestWeeklyPitch({
   },
 })
 // asked.weeks, asked.totalPence, and asked.linkUrl: the hirer's own page, where
-// they save a card (each week is charged on its day), withdraw, or cancel weeks.
+// they save a card or Direct Debit (each week is taken automatically), withdraw,
+// or cancel weeks.
+if (asked.paymentRequired) {
+  // The club needs a way to pay first: the request reaches it only once the
+  // hirer saves one at linkUrl, and lapses after 48 hours. Send them there now.
+}
 ```
 
 Every method carries the spec's summary as its documentation, so your editor
