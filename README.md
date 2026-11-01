@@ -128,6 +128,9 @@ A `squadNumber` another current member of that team already wears is refused: `4
 
 ```ts
 const { items: facilities } = await lekkin.listFacilities({ clubId })
+// Each facility carries `media` (its photos and videos, in the club's order) and `venueMedia`
+// (its ground's). A photo has `url` and `thumbUrl`; a video has `youtubeId`, to embed
+// from https://www.youtube-nocookie.com/embed/<youtubeId>.
 const { days } = await lekkin.facilityFreeBusy({ clubId, facilityId, from: '2026-10-12', to: '2026-10-18' })
 const { items: bookings } = await lekkin.listFacilityBookings({ clubId, facilityId, from: '2026-10-12' })
 

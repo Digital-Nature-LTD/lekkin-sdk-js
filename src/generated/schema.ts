@@ -319,6 +319,26 @@ export interface operations {
                             name: string;
                             venueId: string;
                             venueName: string;
+                            media: {
+                                id: string;
+                                kind: "photo" | "video";
+                                url: string | null;
+                                thumbUrl: string | null;
+                                width: number | null;
+                                height: number | null;
+                                youtubeId: string | null;
+                                caption: string | null;
+                            }[];
+                            venueMedia: {
+                                id: string;
+                                kind: "photo" | "video";
+                                url: string | null;
+                                thumbUrl: string | null;
+                                width: number | null;
+                                height: number | null;
+                                youtubeId: string | null;
+                                caption: string | null;
+                            }[];
                         }[];
                     };
                 };
