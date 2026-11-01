@@ -21,6 +21,84 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/clubs/{clubId}/facilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The club's pitches */
+        get: operations["listFacilities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/clubs/{clubId}/facilities/{facilityId}/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A pitch's bookings in a date range: when, their status, and the home match each is for. Never who booked
+         * @description The same list the club's facilities app reads, minimised: no titles, names or prices. What a `booking.changed` webhook points at.
+         */
+        get: operations["listFacilityBookings"];
+        put?: never;
+        /**
+         * Book a free slot on one of the club's pitches
+         * @description Confirmed at once and priced at the club's rates. The time must be exactly one of the pitch's booking slots, start and end, as `facilityFreeBusy` lists them in `slots` (or, for a FLEXIBLE pitch, a length and start it lists in `flexible.lengths`): refused (400) otherwise, as unlike somebody at the club an integration cannot book off them, and (409) if the slot is taken. Needs the club's pitch booking add-on (402 otherwise).
+         */
+        post: operations["bookFacility"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/clubs/{clubId}/facilities/{facilityId}/free-busy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A pitch's open hours, its booking slots, what is taken and what is free, per date. Never who booked */
+        get: operations["facilityFreeBusy"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/clubs/{clubId}/facilities/{facilityId}/weekly-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask for the same slot every week, for the club to approve
+         * @description A hirer asking for one slot every week from `fromDate` (whose weekday it is) to `toDate`, as the club's own booking widget asks: a REQUEST the club approves or declines in Facilities, never a booking yet. Every week must be one of the pitch's slots as a hirer may book them (400 otherwise, naming the week), and free (409, naming the first taken). Each week is priced when asked, and on its day charged to a card the hirer saves from `linkUrl` (or taken by Direct Debit, where the club offers it), or paid by a link emailed to them. Where the club needs a way to pay first, `paymentRequired` is true and the request waits for one. Needs the club's pitch booking add-on (402 otherwise).
+         */
+        post: operations["requestWeeklyFacility"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/clubs/{clubId}/fixtures": {
         parameters: {
             query?: never;
@@ -86,84 +164,6 @@ export interface paths {
         /** Record the result of a fixture the club played, as the club's own entry */
         put: operations["putResult"];
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/clubs/{clubId}/pitches": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The club's pitches */
-        get: operations["listPitches"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/clubs/{clubId}/pitches/{pitchId}/bookings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * A pitch's bookings in a date range: when, their status, and the home match each is for. Never who booked
-         * @description The same list the club's facilities app reads, minimised: no titles, names or prices. What a `booking.changed` webhook points at.
-         */
-        get: operations["listPitchBookings"];
-        put?: never;
-        /**
-         * Book a free slot on one of the club's pitches
-         * @description Confirmed at once and priced at the club's rates. The time must be exactly one of the pitch's booking slots, start and end, as `pitchFreeBusy` lists them in `slots` (or, for a FLEXIBLE pitch, a length and start it lists in `flexible.lengths`): refused (400) otherwise, as unlike somebody at the club an integration cannot book off them, and (409) if the slot is taken. Needs the club's pitch booking add-on (402 otherwise).
-         */
-        post: operations["bookPitch"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/clubs/{clubId}/pitches/{pitchId}/free-busy": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** A pitch's open hours, its booking slots, what is taken and what is free, per date. Never who booked */
-        get: operations["pitchFreeBusy"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/clubs/{clubId}/pitches/{pitchId}/weekly-requests": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Ask for the same slot every week, for the club to approve
-         * @description A hirer asking for one slot every week from `fromDate` (whose weekday it is) to `toDate`, as the club's own booking widget asks: a REQUEST the club approves or declines in Facilities, never a booking yet. Every week must be one of the pitch's slots as a hirer may book them (400 otherwise, naming the week), and free (409, naming the first taken). Each week is priced when asked, and on its day charged to a card the hirer saves from `linkUrl` (or taken by Direct Debit, where the club offers it), or paid by a link emailed to them. Where the club needs a way to pay first, `paymentRequired` is true and the request waits for one. Needs the club's pitch booking add-on (402 otherwise).
-         */
-        post: operations["requestWeeklyPitch"];
         delete?: never;
         options?: never;
         head?: never;
@@ -289,6 +289,234 @@ export interface operations {
                             primary: string | null;
                             secondary: string | null;
                         };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    listFacilities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clubId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            id: string;
+                            name: string;
+                            venueId: string;
+                            venueName: string;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    listFacilityBookings: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                clubId: string;
+                facilityId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            id: string;
+                            facilityId: string;
+                            onDate: string;
+                            startsAt: string;
+                            endsAt: string;
+                            status: string;
+                            /** @description The home match this booking is for, if it is for one */
+                            fixtureId: string | null;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    bookFacility: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clubId: string;
+                facilityId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: date */
+                    onDate: string;
+                    /** @description 24-hour, e.g. 18:30 */
+                    startsAt: string;
+                    /** @description 24-hour, e.g. 18:30 */
+                    endsAt: string;
+                    title?: string;
+                    notes?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        facilityId: string;
+                        onDate: string;
+                        startsAt: string;
+                        endsAt: string;
+                        status: string;
+                        title: string | null;
+                        /** @description At the club's rates when booked */
+                        pricePence: number | null;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    facilityFreeBusy: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                clubId: string;
+                facilityId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        days: {
+                            date: string;
+                            open: {
+                                startsAt: string;
+                                endsAt: string;
+                            }[];
+                            busy: {
+                                startsAt: string;
+                                endsAt: string;
+                            }[];
+                            free: {
+                                startsAt: string;
+                                endsAt: string;
+                            }[];
+                            slots: {
+                                startsAt: string;
+                                endsAt: string;
+                                free: boolean;
+                            }[];
+                            flexible: {
+                                lengths: {
+                                    lengthMinutes: number;
+                                    startsAt: string[];
+                                }[];
+                            } | null;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    requestWeeklyFacility: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clubId: string;
+                facilityId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: date */
+                    fromDate: string;
+                    /** Format: date */
+                    toDate: string;
+                    /** @description 24-hour, e.g. 18:30 */
+                    startsAt: string;
+                    /** @description 24-hour, e.g. 18:30 */
+                    endsAt: string;
+                    /** @description The hirer, as the club will see them */
+                    name: string;
+                    /**
+                     * Format: email
+                     * @description Where the club's answer and the hirer's link are sent
+                     */
+                    email: string;
+                    message?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description How many weeks were asked for */
+                        weeks: number;
+                        /** @description Every week at the club's rates; null when nothing is priced */
+                        totalPence: number | null;
+                        /** @description The hirer's own page for this weekly booking: save a card, withdraw the request, cancel weeks. Give it to the hirer; it's also in the club's answer by email. */
+                        linkUrl: string | null;
+                        /** @description The club needs a way to pay first: the request reaches it only once the hirer saves a card (or Direct Debit) at `linkUrl`, and lapses if nothing is saved within 48 hours. Send the hirer there straight away. */
+                        paymentRequired: boolean;
                     };
                 };
             };
@@ -517,234 +745,6 @@ export interface operations {
                         /** @description submitted, confirmed or contested */
                         trust: string;
                         outcome: "submitted" | "amended" | "confirmed" | "unchanged";
-                    };
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-        };
-    };
-    listPitches: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                clubId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        items: {
-                            id: string;
-                            name: string;
-                            venueId: string;
-                            venueName: string;
-                        }[];
-                    };
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-        };
-    };
-    listPitchBookings: {
-        parameters: {
-            query?: {
-                from?: string;
-                to?: string;
-            };
-            header?: never;
-            path: {
-                clubId: string;
-                pitchId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        items: {
-                            id: string;
-                            pitchId: string;
-                            onDate: string;
-                            startsAt: string;
-                            endsAt: string;
-                            status: string;
-                            /** @description The home match this booking is for, if it is for one */
-                            fixtureId: string | null;
-                        }[];
-                    };
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-        };
-    };
-    bookPitch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                clubId: string;
-                pitchId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /** Format: date */
-                    onDate: string;
-                    /** @description 24-hour, e.g. 18:30 */
-                    startsAt: string;
-                    /** @description 24-hour, e.g. 18:30 */
-                    endsAt: string;
-                    title?: string;
-                    notes?: string;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        id: string;
-                        pitchId: string;
-                        onDate: string;
-                        startsAt: string;
-                        endsAt: string;
-                        status: string;
-                        title: string | null;
-                        /** @description At the club's rates when booked */
-                        pricePence: number | null;
-                    };
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-        };
-    };
-    pitchFreeBusy: {
-        parameters: {
-            query?: {
-                from?: string;
-                to?: string;
-            };
-            header?: never;
-            path: {
-                clubId: string;
-                pitchId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        days: {
-                            date: string;
-                            open: {
-                                startsAt: string;
-                                endsAt: string;
-                            }[];
-                            busy: {
-                                startsAt: string;
-                                endsAt: string;
-                            }[];
-                            free: {
-                                startsAt: string;
-                                endsAt: string;
-                            }[];
-                            slots: {
-                                startsAt: string;
-                                endsAt: string;
-                                free: boolean;
-                            }[];
-                            flexible: {
-                                lengths: {
-                                    lengthMinutes: number;
-                                    startsAt: string[];
-                                }[];
-                            } | null;
-                        }[];
-                    };
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-        };
-    };
-    requestWeeklyPitch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                clubId: string;
-                pitchId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /** Format: date */
-                    fromDate: string;
-                    /** Format: date */
-                    toDate: string;
-                    /** @description 24-hour, e.g. 18:30 */
-                    startsAt: string;
-                    /** @description 24-hour, e.g. 18:30 */
-                    endsAt: string;
-                    /** @description The hirer, as the club will see them */
-                    name: string;
-                    /**
-                     * Format: email
-                     * @description Where the club's answer and the hirer's link are sent
-                     */
-                    email: string;
-                    message?: string;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description How many weeks were asked for */
-                        weeks: number;
-                        /** @description Every week at the club's rates; null when nothing is priced */
-                        totalPence: number | null;
-                        /** @description The hirer's own page for this weekly booking: save a card, withdraw the request, cancel weeks. Give it to the hirer; it's also in the club's answer by email. */
-                        linkUrl: string | null;
-                        /** @description The club needs a way to pay first: the request reaches it only once the hirer saves a card (or Direct Debit) at `linkUrl`, and lapses if nothing is saved within 48 hours. Send the hirer there straight away. */
-                        paymentRequired: boolean;
                     };
                 };
             };

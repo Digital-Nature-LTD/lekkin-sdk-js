@@ -4,7 +4,7 @@ import { BASE_URLS, Lekkin, LekkinError, OPERATIONS } from '../src/index.js'
 import { startStub, type Stub } from './stub-server.js'
 
 const CLUB = '11111111-1111-4111-8111-111111111111'
-const PITCH = '22222222-2222-4222-8222-222222222222'
+const FACILITY = '22222222-2222-4222-8222-222222222222'
 
 let stub: Stub
 before(async () => {
@@ -72,15 +72,15 @@ describe('requests', () => {
   })
 
   it('sends a JSON body on a write and returns the 201 body', async () => {
-    stub.reply({ status: 201, body: { id: 'b1', pitchId: PITCH, onDate: '2026-10-12', startsAt: '18:30', endsAt: '19:30', status: 'confirmed', fixtureId: null } })
-    const booking = await client().bookPitch({
+    stub.reply({ status: 201, body: { id: 'b1', facilityId: FACILITY, onDate: '2026-10-12', startsAt: '18:30', endsAt: '19:30', status: 'confirmed', fixtureId: null } })
+    const booking = await client().bookFacility({
       clubId: CLUB,
-      pitchId: PITCH,
+      facilityId: FACILITY,
       body: { onDate: '2026-10-12', startsAt: '18:30', endsAt: '19:30' },
     })
     const req = stub.requests.at(-1)!
     assert.equal(req.method, 'POST')
-    assert.equal(req.url, `/v1/clubs/${CLUB}/pitches/${PITCH}/bookings`)
+    assert.equal(req.url, `/v1/clubs/${CLUB}/facilities/${FACILITY}/bookings`)
     assert.equal(req.headers['content-type'], 'application/json')
     assert.deepEqual(JSON.parse(req.body), { onDate: '2026-10-12', startsAt: '18:30', endsAt: '19:30' })
     assert.equal(booking.id, 'b1')
@@ -88,14 +88,14 @@ describe('requests', () => {
 
   it('asks for a weekly booking: the request body, and the hirer\'s link back', async () => {
     stub.reply({ status: 201, body: { weeks: 7, totalPence: 31500, linkUrl: 'https://facility.lekkin.app/weekly/tok', paymentRequired: true } })
-    const asked = await client().requestWeeklyPitch({
+    const asked = await client().requestWeeklyFacility({
       clubId: CLUB,
-      pitchId: PITCH,
+      facilityId: FACILITY,
       body: { fromDate: '2026-11-07', toDate: '2026-12-19', startsAt: '10:00', endsAt: '11:00', name: 'Walking Football Group', email: 'organiser@example.com' },
     })
     const req = stub.requests.at(-1)!
     assert.equal(req.method, 'POST')
-    assert.equal(req.url, `/v1/clubs/${CLUB}/pitches/${PITCH}/weekly-requests`)
+    assert.equal(req.url, `/v1/clubs/${CLUB}/facilities/${FACILITY}/weekly-requests`)
     assert.equal(asked.weeks, 7)
     assert.equal(asked.linkUrl, 'https://facility.lekkin.app/weekly/tok')
     assert.equal(asked.paymentRequired, true)
@@ -123,7 +123,7 @@ describe('errors', () => {
   it('maps the API error body to a LekkinError', async () => {
     stub.reply({ status: 409, body: { statusCode: 409, error: 'Conflict', message: 'That slot is already booked' } })
     const err = await client()
-      .bookPitch({ clubId: CLUB, pitchId: PITCH, body: { onDate: '2026-10-12', startsAt: '18:30', endsAt: '19:30' } })
+      .bookFacility({ clubId: CLUB, facilityId: FACILITY, body: { onDate: '2026-10-12', startsAt: '18:30', endsAt: '19:30' } })
       .then(() => assert.fail('should have thrown'), (e: unknown) => e)
     assert.ok(err instanceof LekkinError)
     assert.equal(err.status, 409)
@@ -144,7 +144,7 @@ describe('errors', () => {
 
   it('a body that is not JSON still gives a status and a message', async () => {
     stub.reply({ status: 502, raw: 'Bad Gateway' })
-    await assert.rejects(() => client().listPitches({ clubId: CLUB }), (e: unknown) => {
+    await assert.rejects(() => client().listFacilities({ clubId: CLUB }), (e: unknown) => {
       assert.ok(e instanceof LekkinError)
       assert.equal(e.status, 502)
       assert.equal(e.body, 'Bad Gateway')

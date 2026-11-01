@@ -5,7 +5,7 @@ import type { OperationArgs, OperationResult } from './types.js'
 
 /**
  * A client for the LEKKIN public API. Every /v1 operation is a method named by
- * its operationId (`getClub`, `listFixtures`, `bookPitch`, …), and every one of
+ * its operationId (`getClub`, `listFixtures`, `bookFacility`, …), and every one of
  * them goes through `call`, the only place a request is built.
  *
  * ```ts

@@ -1,8 +1,8 @@
 # LEKKIN SDK for JavaScript and TypeScript
 
 A typed client for the LEKKIN public API (`/v1`): read a club's teams, squads,
-fixtures, results and pitches, and add players, record availability, submit
-results and book pitches, from your own website or systems.
+fixtures, results and facilities, and add players, record availability, submit
+results and book facilities, from your own website or systems.
 
 The types are **generated from the API's OpenAPI spec**, so every method, its
 parameters and its response match the API exactly. No runtime dependencies; it
@@ -124,26 +124,26 @@ Give each person a `givenName` and `familyName`. Add `displayName` only if they'
 
 A `squadNumber` another current member of that team already wears is refused: `409` with `code` `number-taken` and the team's `takenNumbers` in the body, and nobody is added. Choose another number, or leave it off.
 
-### Pitches and bookings
+### Facilities and bookings
 
 ```ts
-const { items: pitches } = await lekkin.listPitches({ clubId })
-const { days } = await lekkin.pitchFreeBusy({ clubId, pitchId, from: '2026-10-12', to: '2026-10-18' })
-const { items: bookings } = await lekkin.listPitchBookings({ clubId, pitchId, from: '2026-10-12' })
+const { items: facilities } = await lekkin.listFacilities({ clubId })
+const { days } = await lekkin.facilityFreeBusy({ clubId, facilityId, from: '2026-10-12', to: '2026-10-18' })
+const { items: bookings } = await lekkin.listFacilityBookings({ clubId, facilityId, from: '2026-10-12' })
 
-// A pitch is booked by the SLOT: each day lists the pitch's booking slots,
+// A facility is booked by the SLOT: each day lists the facility's booking slots,
 // free or taken. Book one free slot, its start and end exactly.
 const slot = days[0].slots.find((s) => s.free)
-const booking = await lekkin.bookPitch({
+const booking = await lekkin.bookFacility({
   clubId,
-  pitchId,
+  facilityId,
   body: { onDate: days[0].date, startsAt: slot.startsAt, endsAt: slot.endsAt },
 })
 ```
 
-A time that isn't one of the pitch's slots is refused with a `400`, and a taken slot with a `409`. Slots are set by the club (each set of hours has its own length and a gap between slots), so read them rather than assuming hours.
+A time that isn't one of the facility's slots is refused with a `400`, and a taken slot with a `409`. Slots are set by the club (each set of hours has its own length and a gap between slots), so read them rather than assuming hours.
 
-**A flexible pitch** has no slots: it is open for a window and booked at a start and length the hirer chooses, within the club's rules (a shortest and longest booking, the lengths offered, the mark starts snap to, and a gap kept between bookings). Its days carry `flexible.lengths`: each length it offers, with the start times still free.
+**A flexible facility** has no slots: it is open for a window and booked at a start and length the hirer chooses, within the club's rules (a shortest and longest booking, the lengths offered, the mark starts snap to, and a gap kept between bookings). Its days carry `flexible.lengths`: each length it offers, with the start times still free.
 
 ```ts
 const day = days[0]
@@ -154,14 +154,14 @@ if (day.flexible) {
 }
 ```
 
-For a pitch let by slots, `flexible` is `null`.
+For a facility let by slots, `flexible` is `null`.
 
 **The same slot every week**, as a hirer asks through the club's own booking widget: a request the club approves or declines, never a booking yet. Every week is checked first; one that isn't a slot is a `400`, one already taken a `409`, each naming the week.
 
 ```ts
-const asked = await lekkin.requestWeeklyPitch({
+const asked = await lekkin.requestWeeklyFacility({
   clubId,
-  pitchId,
+  facilityId,
   body: {
     fromDate: '2026-11-07', // the weekday every week falls on
     toDate: '2026-12-19',
@@ -192,7 +192,7 @@ The spec's shapes are exported for your own code:
 import type { OperationResult, OperationArgs } from '@lekkin/sdk'
 
 type Fixture = OperationResult<'getFixture'>
-type NewBooking = OperationArgs<'bookPitch'>['body']
+type NewBooking = OperationArgs<'bookFacility'>['body']
 ```
 
 `paths`, `operations` and `components` (openapi-typescript's output) are
@@ -209,7 +209,7 @@ API access on). The parsed body is on `body`.
 import { LekkinError } from '@lekkin/sdk'
 
 try {
-  await lekkin.bookPitch({ clubId, pitchId, body })
+  await lekkin.bookFacility({ clubId, facilityId, body })
 } catch (e) {
   if (e instanceof LekkinError && e.status === 409) {
     // the slot is taken
@@ -220,8 +220,8 @@ try {
 
 What the statuses mean: `401` no key, an unknown or revoked key, or a key from
 the other environment; `403` the key may not do this here, or API access is not
-enabled; `400` a request the API refused (e.g. booking outside a pitch's open
-hours); `402` the club lacks the add-on the operation needs (pitch booking);
+enabled; `400` a request the API refused (e.g. booking outside a facility's open
+hours); `402` the club lacks the add-on the operation needs (facility booking);
 `409` a conflict (the slot is taken, or the squad number is, `number-taken`). A network failure throws whatever `fetch`
 throws.
 
