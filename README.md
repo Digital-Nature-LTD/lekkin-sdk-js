@@ -57,6 +57,10 @@ new Lekkin({ apiKey, baseUrl: 'https://api.lekkin.local' })
 
 `fetch` can be passed too, e.g. to add a timeout or logging.
 
+The sandbox holds a copy of your club with made-up data: teams, squads,
+fixtures (some with results) and a pitch or court with bookings. It plays your
+club's sport, so a netball club's copy has netball teams, scores and a court.
+
 ## Calling the API
 
 Every `/v1` operation is a method named by its `operationId`. Path and query
@@ -69,6 +73,10 @@ Each method resolves to the response body, typed.
 const club = await lekkin.getClub({ clubId })
 console.log(club.name, club.colours.primary)
 ```
+
+`sport` (on a club and on each team) is `football`, `netball` or `rugby_union`.
+More sports may be added, so treat a value you don't know as a sport your site
+doesn't show yet rather than an error.
 
 ### Teams and squads
 

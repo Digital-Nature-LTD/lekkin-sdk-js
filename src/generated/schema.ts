@@ -284,6 +284,7 @@ export interface operations {
                         id: string;
                         name: string;
                         shortName: string | null;
+                        /** @description What the club plays: `football`, `netball` or `rugby_union`. More sports may be added, so treat a value you don't know as a sport you don't yet show. */
                         sport: string;
                         colours: {
                             primary: string | null;
@@ -878,6 +879,7 @@ export interface operations {
                             fullName: string;
                             ageGroup: string;
                             gender: string;
+                            /** @description What the team plays, as on its club: `football`, `netball` or `rugby_union` */
                             sport: string;
                         }[];
                     };
