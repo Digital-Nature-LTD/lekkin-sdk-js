@@ -1,6 +1,6 @@
 {
   "name": "@lekkin/sdk",
-  "version": "2.1.1",
+  "version": "2.2.0",
   "private": true,
   "description": "TypeScript client for the LEKKIN public API (/v1)",
   "type": "module",
