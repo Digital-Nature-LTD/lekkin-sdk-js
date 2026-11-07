@@ -404,7 +404,7 @@ export interface operations {
                     onDate: string;
                     /** @description 24-hour, e.g. 18:30 */
                     startsAt: string;
-                    /** @description 24-hour, e.g. 18:30 */
+                    /** @description 24-hour, e.g. 18:30, or 24:00 for midnight at the end of the day */
                     endsAt: string;
                     title?: string;
                     notes?: string;
@@ -509,7 +509,7 @@ export interface operations {
                     toDate: string;
                     /** @description 24-hour, e.g. 18:30 */
                     startsAt: string;
-                    /** @description 24-hour, e.g. 18:30 */
+                    /** @description 24-hour, e.g. 18:30, or 24:00 for midnight at the end of the day */
                     endsAt: string;
                     /** @description The hirer, as the club will see them */
                     name: string;
