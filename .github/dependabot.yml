@@ -27,3 +27,9 @@ updates:
     # Majors wait for a person and count towards this; at 5 they filled it and
     # blocked the weekly group (lekkin#997).
     open-pull-requests-limit: 15
+    ignore:
+      # @types/node follows the Node version we RUN (pinned to its major in
+      # package.json), not the newest Node: its majors describe APIs our
+      # runtime doesn't have. Move it by hand when the runtime moves.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
