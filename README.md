@@ -102,7 +102,18 @@ await lekkin.putResult({
   fixtureId,
   body: { homeScore: 3, awayScore: 1 },
 })
+
+// Rugby union: each side's tries, which a league's try bonus counts.
+await lekkin.putResult({
+  clubId,
+  fixtureId,
+  body: { homeScore: 24, awayScore: 17, homeTries: 4, awayTries: 2 },
+})
 ```
+
+A rugby result also carries `homeTries` and `awayTries`, and `awardedTo` for a
+walkover (the side awarded the match, recorded 0–0). They are `null` in other
+sports, or when not recorded.
 
 ### Availability
 
