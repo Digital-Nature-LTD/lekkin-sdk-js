@@ -610,6 +610,12 @@ export interface operations {
                                 afterExtraTime: boolean;
                                 homePenalties: number | null;
                                 awayPenalties: number | null;
+                                /** @description Rugby union: the home side’s tries, which a league’s try bonus counts. Null in other sports, or when not recorded. */
+                                homeTries: number | null;
+                                /** @description Rugby union: the away side’s tries. Null in other sports, or when not recorded. */
+                                awayTries: number | null;
+                                /** @description A walkover: the side awarded the match, recorded 0–0. Null for a match played. */
+                                awardedTo: "home" | "away" | null;
                                 /** @description submitted, confirmed or contested */
                                 trust: string;
                             } | null;
@@ -679,6 +685,12 @@ export interface operations {
                             afterExtraTime: boolean;
                             homePenalties: number | null;
                             awayPenalties: number | null;
+                            /** @description Rugby union: the home side’s tries, which a league’s try bonus counts. Null in other sports, or when not recorded. */
+                            homeTries: number | null;
+                            /** @description Rugby union: the away side’s tries. Null in other sports, or when not recorded. */
+                            awayTries: number | null;
+                            /** @description A walkover: the side awarded the match, recorded 0–0. Null for a match played. */
+                            awardedTo: "home" | "away" | null;
                             /** @description submitted, confirmed or contested */
                             trust: string;
                         } | null;
@@ -747,6 +759,9 @@ export interface operations {
                     afterExtraTime?: boolean;
                     homePenalties?: number | null;
                     awayPenalties?: number | null;
+                    homeTries?: number | null;
+                    awayTries?: number | null;
+                    awardedTo?: "home" | "away" | null;
                 };
             };
         };
@@ -763,6 +778,12 @@ export interface operations {
                         afterExtraTime: boolean;
                         homePenalties: number | null;
                         awayPenalties: number | null;
+                        /** @description Rugby union: the home side’s tries, which a league’s try bonus counts. Null in other sports, or when not recorded. */
+                        homeTries: number | null;
+                        /** @description Rugby union: the away side’s tries. Null in other sports, or when not recorded. */
+                        awayTries: number | null;
+                        /** @description A walkover: the side awarded the match, recorded 0–0. Null for a match played. */
+                        awardedTo: "home" | "away" | null;
                         /** @description submitted, confirmed or contested */
                         trust: string;
                         outcome: "submitted" | "amended" | "confirmed" | "unchanged";

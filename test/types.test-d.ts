@@ -28,3 +28,13 @@ export async function freeBusyListsSlots() {
   const startsAt: string = days[0]!.slots[0]!.startsAt
   return { free, startsAt }
 }
+
+export async function rugbyResultsCarryTries() {
+  const fixture = await lekkin.getFixture({ clubId: 'c', fixtureId: 'f' })
+  // A rugby result's tries and walkover (lekkin#1149), null elsewhere.
+  const tries: number | null = fixture.result!.homeTries
+  const awarded: 'home' | 'away' | null = fixture.result!.awardedTo
+  // @ts-expect-error awardedTo names a side
+  void lekkin.putResult({ clubId: 'c', fixtureId: 'f', body: { homeScore: 0, awayScore: 0, awardedTo: 'nobody' } })
+  return { tries, awarded }
+}
