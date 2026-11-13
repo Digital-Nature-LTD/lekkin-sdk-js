@@ -614,6 +614,10 @@ export interface operations {
                                 homeTries: number | null;
                                 /** @description Rugby union: the away side’s tries. Null in other sports, or when not recorded. */
                                 awayTries: number | null;
+                                /** @description Players the home side fielded, as given with the result, for a league’s full-side bonus. A side’s team sheet in LEKKIN counts first. Null when not given. */
+                                homePlayersFielded: number | null;
+                                /** @description Players the away side fielded, as given with the result. Null when not given. */
+                                awayPlayersFielded: number | null;
                                 /** @description A walkover: the side awarded the match, recorded 0–0. Null for a match played. */
                                 awardedTo: "home" | "away" | null;
                                 /** @description submitted, confirmed or contested */
@@ -689,6 +693,10 @@ export interface operations {
                             homeTries: number | null;
                             /** @description Rugby union: the away side’s tries. Null in other sports, or when not recorded. */
                             awayTries: number | null;
+                            /** @description Players the home side fielded, as given with the result, for a league’s full-side bonus. A side’s team sheet in LEKKIN counts first. Null when not given. */
+                            homePlayersFielded: number | null;
+                            /** @description Players the away side fielded, as given with the result. Null when not given. */
+                            awayPlayersFielded: number | null;
                             /** @description A walkover: the side awarded the match, recorded 0–0. Null for a match played. */
                             awardedTo: "home" | "away" | null;
                             /** @description submitted, confirmed or contested */
@@ -761,6 +769,8 @@ export interface operations {
                     awayPenalties?: number | null;
                     homeTries?: number | null;
                     awayTries?: number | null;
+                    homePlayersFielded?: number | null;
+                    awayPlayersFielded?: number | null;
                     awardedTo?: "home" | "away" | null;
                 };
             };
@@ -782,6 +792,10 @@ export interface operations {
                         homeTries: number | null;
                         /** @description Rugby union: the away side’s tries. Null in other sports, or when not recorded. */
                         awayTries: number | null;
+                        /** @description Players the home side fielded, as given with the result, for a league’s full-side bonus. A side’s team sheet in LEKKIN counts first. Null when not given. */
+                        homePlayersFielded: number | null;
+                        /** @description Players the away side fielded, as given with the result. Null when not given. */
+                        awayPlayersFielded: number | null;
                         /** @description A walkover: the side awarded the match, recorded 0–0. Null for a match played. */
                         awardedTo: "home" | "away" | null;
                         /** @description submitted, confirmed or contested */
