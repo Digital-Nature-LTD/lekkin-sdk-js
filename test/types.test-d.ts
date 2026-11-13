@@ -38,3 +38,11 @@ export async function rugbyResultsCarryTries() {
   void lekkin.putResult({ clubId: 'c', fixtureId: 'f', body: { homeScore: 0, awayScore: 0, awardedTo: 'nobody' } })
   return { tries, awarded }
 }
+
+export async function resultsCarryPlayersFielded() {
+  const fixture = await lekkin.getFixture({ clubId: 'c', fixtureId: 'f' })
+  // Players each side fielded, for a full-side bonus (lekkin#1155), null when not given.
+  const fielded: number | null = fixture.result!.homePlayersFielded
+  void lekkin.putResult({ clubId: 'c', fixtureId: 'f', body: { homeScore: 20, awayScore: 10, homePlayersFielded: 15, awayPlayersFielded: null } })
+  return { fielded }
+}
