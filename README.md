@@ -13,14 +13,13 @@ uses the platform `fetch` (Node 20+, Deno, Bun, edge runtimes).
 
 ## Install
 
-The package isn't on npm yet (see [Publishing](#publishing)). Until it is,
-install it from GitHub at a tag:
-
 ```bash
-npm install github:Digital-Nature-LTD/lekkin-sdk-js#v2.4.1
+npm install @lekkin/sdk
 ```
 
-npm builds it on install. It imports as `@lekkin/sdk`.
+It's on [npm](https://www.npmjs.com/package/@lekkin/sdk), published from this
+repository with provenance, so npm shows which commit and workflow built each
+version.
 
 ## Authentication
 
@@ -307,8 +306,6 @@ Each release is published to npm as `@lekkin/sdk` by
    builds and publishes with provenance. It signs in to npm by trusted
    publishing, so no npm token is kept in this repository.
 4. Check the new version shows on [npm](https://www.npmjs.com/package/@lekkin/sdk).
-
-It isn't on npm yet: the first release waits for npm to be set up for it.
 
 ## Licence
 
