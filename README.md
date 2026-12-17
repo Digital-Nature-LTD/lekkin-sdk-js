@@ -13,11 +13,11 @@ uses the platform `fetch` (Node 20+, Deno, Bun, edge runtimes).
 
 ## Install
 
-The package is not on npm yet (see [Publishing](#publishing)). Install it from
-GitHub at a tag; you need read access to this repository while it is private:
+The package isn't on npm yet (see [Publishing](#publishing)). Until it is,
+install it from GitHub at a tag:
 
 ```bash
-npm install github:Digital-Nature-LTD/lekkin-sdk-js#v1.0.0
+npm install github:Digital-Nature-LTD/lekkin-sdk-js#v2.4.1
 ```
 
 npm builds it on install. It imports as `@lekkin/sdk`.
@@ -52,7 +52,7 @@ the key's prefix. Two options override it:
 new Lekkin({ apiKey, environment: 'sandbox' })
 
 // Any other URL: a local API, a proxy, a test stub.
-new Lekkin({ apiKey, baseUrl: 'https://api.lekkin.local' })
+new Lekkin({ apiKey, baseUrl: 'http://localhost:8080' })
 ```
 
 `fetch` can be passed too, e.g. to add a timeout or logging.
@@ -264,12 +264,16 @@ which cannot be redeployed when LEKKIN changes its mind. Within `/v1`:
 
 ## Versions
 
-This package's **major version is the API version**: `1.x` talks to `/v1`. A
-`/v2` would be `2.0.0` of this package.
+Every `2.x` release talks to `/v1`, and versions follow semantic versioning:
 
-Within `1.x`, a **minor** release follows the `/v1` spec growing (a new
-operation or field), and a **patch** release fixes the client itself. As the
-spec only grows, upgrading within `1.x` never breaks your code.
+- a **minor** release follows the `/v1` spec growing (a new operation or
+  field);
+- a **patch** release fixes the client or its packaging;
+- a **major** release changes the client in a way that can break your code.
+  `2.0.0` was one: pitches became facilities, and their methods were renamed.
+
+As the spec only grows, upgrading within a major version never breaks your
+code. A new API version (`/v2`) would be a new major version of this package.
 
 ## Development
 
@@ -294,6 +298,18 @@ Then read the diff and release per [Versions](#versions). CI fails if
 
 ## Publishing
 
-Not yet. The package is marked `private` and there is no release job: it will be
-published to npm as `@lekkin/sdk` when this repository goes public. Until then,
-install from a git tag as above.
+Each release is published to npm as `@lekkin/sdk` by
+`.github/workflows/publish.yml` when its version tag is pushed:
+
+1. Bump `version` in `package.json` (see [Versions](#versions)) and merge.
+2. Tag the merge commit `v<version>` and push the tag.
+3. The job runs the checks again, makes sure the tag matches `package.json`,
+   builds and publishes with provenance. It signs in to npm by trusted
+   publishing, so no npm token is kept in this repository.
+4. Check the new version shows on [npm](https://www.npmjs.com/package/@lekkin/sdk).
+
+It isn't on npm yet: the first release waits for npm to be set up for it.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
